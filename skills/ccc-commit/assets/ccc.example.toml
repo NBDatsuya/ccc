@@ -1,0 +1,198 @@
+# ccc.toml — Example configuration for ccc-commit (and future ccc-changelog)
+#
+# Place this file as `ccc.toml` or `.ccc.toml` at your repository root.
+# You can generate a tailored version interactively by running:
+#   node <skill-dir>/scripts/cli.mjs configure
+#
+# Rule tuple syntax (inspired by commitlint):
+#   rule_name = [level, applicable, value]
+#   - level:      0 = off, 1 = warn, 2 = error
+#   - applicable: "always" | "never"
+#   - value:      optional rule parameter (string, number, or array)
+#
+# Both snake_case (`header_max_length`) and quoted kebab-case (`"header-max-length"`)
+# keys are accepted under [rules].
+
+[general]
+# Commit headers matching any regular expression below bypass all lint rules.
+ignore_patterns = ["^Merge ", "^Revert ", "^fixup! ", "^squash! "]
+
+# When true, unknown commit types emit a warning (level 1) instead of an error (level 2)
+# unless rules.type_enum is explicitly overridden.
+relaxed_types = false
+
+[types]
+# Priority 11 standard Conventional Commit types (enabled by default).
+priority = [
+  "feat",
+  "fix",
+  "refactor",
+  "style",
+  "docs",
+  "chore",
+  "perf",
+  "test",
+  "build",
+  "ci",
+  "revert",
+]
+
+# -----------------------------------------------------------------------------
+# Type Extension Table (inspired by cocogitto's cog.toml)
+# -----------------------------------------------------------------------------
+# Uncomment built-in presets or add your own custom commit types.
+# Each enabled type is automatically added to `type-enum` and mapped for
+# future `ccc-changelog` section grouping and SemVer calculation.
+#
+# Valid changelog_section values:
+#   "Added" | "Changed" | "Deprecated" | "Removed" | "Fixed" | "Security" | "none"
+# Valid semver_bump values:
+#   "none" | "patch" | "minor"
+
+# [type_extensions.security]
+# description = "Security vulnerability fix or hardening"
+# changelog_section = "Security"
+# semver_bump = "patch"
+
+# [type_extensions.hotfix]
+# description = "Urgent production hotfix"
+# changelog_section = "Fixed"
+# semver_bump = "patch"
+
+# [type_extensions.deps]
+# description = "Dependency upgrade or maintenance"
+# changelog_section = "Changed"
+# semver_bump = "patch"
+
+# [type_extensions.wip]
+# description = "Work-in-progress checkpoint commit"
+# changelog_section = "none"
+# semver_bump = "none"
+
+# [type_extensions.dx]
+# description = "Developer experience improvement"
+# changelog_section = "none"
+# semver_bump = "none"
+
+# [type_extensions.release]
+# description = "Release preparation or version bump"
+# changelog_section = "none"
+# semver_bump = "none"
+
+# -----------------------------------------------------------------------------
+# Configurable Rule Catalog
+# -----------------------------------------------------------------------------
+[rules]
+
+# --- A. Type & Scope Rules (commitlint) ---
+# type_enum is computed automatically from [types].priority + enabled [type_extensions.*].
+# Uncomment below only if you want to hardcode an explicit type list:
+# type_enum = [2, "always", ["feat", "fix", "docs", "refactor", "test", "chore"]]
+type_case = [2, "always", "lower-case"]
+type_empty = [2, "never"]
+type_min_length = [0, "always", 0]
+type_max_length = [0, "always", 0]
+
+# Restrict scopes to a project whitelist when needed:
+scope_enum = [0, "always", []]
+# Supported cases: lower-case, upper-case, sentence-case, start-case,
+#                  pascal-case, camel-case, kebab-case, snake-case
+scope_case = [2, "always", "lower-case"]
+# Set to [2, "never"] to require a scope on every commit:
+scope_empty = [0, "never"]
+scope_min_length = [0, "always", 0]
+scope_max_length = [0, "always", 0]
+
+# --- B. Header & Subject Rules (commitlint + gitlint T1-T3) ---
+header_max_length = [2, "always", 100]
+header_min_length = [0, "always", 10]
+header_trim = [2, "always"]
+subject_empty = [2, "never"]
+# Default warns only on ALL-CAPS subjects, so lower-case, sentence-case, and
+# PascalCase identifiers work smoothly out of the box.
+# Examples:
+#   Strict lowercase: [2, "never", ["sentence-case", "start-case", "pascal-case", "upper-case"]]
+#   Sentence case:    [2, "always", "sentence-case"]
+#   Disable check:    [0, "never", []]
+subject_case = [1, "never", ["upper-case"]]
+subject_full_stop = [2, "never", "."]
+subject_trailing_punctuation = [1, "never", [".", "?", "!", ",", ";"]]
+subject_max_length = [0, "always", 0]
+subject_min_length = [0, "always", 0]
+
+# --- C. Body & Typography Rules (commitlint + gitlint B1-B6) ---
+body_leading_blank = [2, "always"]
+# Lines containing URLs or Git trailers are automatically exempt.
+body_max_line_length = [2, "always", 100]
+body_min_length = [0, "always", 20]
+body_empty = [0, "never"]
+body_trailing_whitespace = [2, "never"]
+body_hard_tab = [2, "never"]
+body_case = [0, "always", "sentence-case"]
+
+# --- D. Footer & Breaking Change Rules (commitlint + Conventional Commits 1.0.0) ---
+footer_leading_blank = [1, "always"]
+# Lines containing URLs are automatically exempt.
+footer_max_line_length = [2, "always", 100]
+breaking_change_valid_syntax = [2, "always"]
+# Enable [2, "always"] to require a `BREAKING CHANGE:` footer whenever `!` is used:
+breaking_change_require_footer = [0, "always"]
+
+# --- E. Custom Regex Rules (gitlint / commitlint) ---
+# Example: require an issue key or forbid a custom pattern.
+header_match_pattern = [0, "always", ""]
+body_match_pattern = [0, "always", ""]
+
+# --- F. Semantic, Type-Accuracy & Atomic Staged-Diff Rules (`audit` / `lint --staged`) ---
+# Reject classifying UI layout, color/theme, CSS visual, or default-value changes as `style`.
+type_style_no_visual_or_logic = [2, "never"]
+# Reject non-doc / non-comment code changes under `docs`.
+type_docs_only_docs = [2, "always"]
+# Reject production code changes under `test`.
+type_test_only_tests = [2, "always"]
+# Warn when `chore` touches runtime application files.
+type_chore_no_runtime_code = [1, "never"]
+# Warn when `refactor` subject starts with a feature/fix verb.
+type_refactor_no_feature_or_fix = [1, "never"]
+# Warn (or set to 2 to error) when code and doc-sync files are mixed in one commit.
+atomic_no_mixed_docs_code = [1, "never"]
+# Warn when the subject bundles multiple independent actions ("and" / "并").
+atomic_single_intent_subject = [1, "never"]
+# Warn when staged files split into disconnected reference clusters across unrelated modules.
+atomic_unrelated_files = [1, "never"]
+# Warn on overly vague subjects ("update", "fix bug", "修改").
+subject_no_vague_description = [1, "never"]
+# Block staged .env/private keys/hardcoded secrets.
+diff_no_secrets = [2, "never"]
+# Warn on leftover debugger statements or temporary debug TODOs.
+diff_no_debug_residue = [1, "never"]
+# Warn when staged diff deletes exported symbols/files without `!` or `BREAKING CHANGE:`.
+breaking_change_diff_hint = [1, "always"]
+
+# -----------------------------------------------------------------------------
+# Changelog Linter & Audit Settings (used by ccc-changelog)
+# -----------------------------------------------------------------------------
+[changelog]
+# Default changelog file path relative to repo root
+file = "CHANGELOG"
+# Require `- YYYY-MM-DD HH:MM — <content>` (or `- YYYY-MM-DD HH:MM <content>`) on Unreleased entries
+require_timestamps = true
+# Set true to make non-conventional commits in `<base>..HEAD` an error instead of a warning
+strict_conventional_commits = false
+# User-facing technical identifiers that should never trigger internal-jargon warnings
+allowed_terms = []
+
+[changelog.rules]
+section_valid_names = [2, "always"]
+section_no_empty = [2, "always"]
+entry_no_commit_prefix = [2, "never"]
+entry_no_bold_lead = [2, "never"]
+entry_no_file_paths = [2, "never"]
+entry_no_internal_jargon = [1, "never"]
+entry_no_vague_praise = [1, "never"]
+entry_timestamp_format = [2, "always"]
+entry_no_duplicate_topic = [1, "never"]
+commits_strict_conventional = [1, "always"]
+unreleased_feature_fixed = [1, "never"]
+entry_not_copied_commit = [1, "never"]
+breaking_change_documented = [2, "always"]

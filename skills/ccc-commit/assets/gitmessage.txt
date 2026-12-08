@@ -1,0 +1,35 @@
+# <type>[optional (<scope>)][optional !]: <description without trailing period>
+# |<----  Prefer keeping the header within 72-100 characters  ---->|
+
+# [Optional body: explain WHY, mechanisms, and trade-offs (not file lists).]
+# |<----  Wrap body lines cleanly (default max 100, or 72 in strict mode)  ---->|
+
+# [Optional footer(s):]
+# BREAKING CHANGE: <description of the breaking API or behavior change>
+# Refs: #123
+# --------------------------------------------------------------------
+# Priority 11 Conventional Commit types (enabled by default):
+#   feat     - New user-facing feature or capability
+#   fix      - Bug fix (broken -> working)
+#   refactor - Code restructuring without external behavior change
+#   style    - Formatting only (no logic or default value change)
+#   docs     - Documentation or code comments only
+#   chore    - Tooling, maintenance, dependencies, or config
+#   perf     - Performance improvement without behavior change
+#   test     - Adding or updating tests only
+#   build    - Build system or external dependency changes
+#   ci       - CI/CD pipeline configuration
+#   revert   - Revert a previous commit
+#
+# Custom / extended types:
+#   Teams can enable built-in presets (hotfix, security, wip, deps, dx, release)
+#   or define custom types under [type_extensions.<name>] in ccc.toml.
+#
+# Breaking changes:
+#   Mark breaking changes with '!' right before ':' (e.g. feat(api)!: drop v1)
+#   and/or add a 'BREAKING CHANGE: <description>' (or 'BREAKING-CHANGE:') footer.
+#
+# Typography & hygiene:
+#   - Leave one blank line between header and body, and before footers.
+#   - Avoid trailing punctuation on the subject, trailing spaces, and hard tabs.
+#   - Any language is accepted unless your ccc.toml sets a custom pattern.
