@@ -1,8 +1,33 @@
 # ccc
 
+**English** | [简体中文](./docs/readme/zh-CN.md)
+
 Agent Skills and zero-dependency Git tooling for the **CCC** workflow: **Changelog**, **Codebase**, and **Commit**.
 
 `ccc` runs on Node.js (>= 18) using built-in standard modules only. Repositories do not need `node_modules`, Python, or a separate Rust binary to lint commit messages, verify Keep a Changelog entries against net diffs, or enforce breaking-change coverage.
+
+## Why ccc
+
+AI coding agents finish a task and then tend to skip the wrap-up: the changelog goes stale, the project map stops matching the code, and the commit message is a vague one-liner. Each gap is small, but they add up and make the history hard to trust.
+
+`ccc` turns the wrap-up into a fixed three-step routine that an agent can follow and a script can check:
+
+1. **Changelog:** write entries from the net diff, not from commit subjects, and lint them against Keep a Changelog 1.1.0.
+2. **Codebase:** update the directory map, registries, and decision log, but only when structure or public interfaces actually changed.
+3. **Commit:** split the work into atomic commits and check each message against Conventional Commits 1.0.0 before it is created.
+
+Every check is a CLI command, so a result does not depend on how carefully the agent read a prompt. A reviewer that has no knowledge of the session can also be given a checklist (`--questions-only`) and the raw diff, which avoids the author grading its own work.
+
+### Why a commit convention matters
+
+A commit message is read far more often than it is written: during review, when tracing a regression, and when preparing a release. A fixed format makes those tasks cheaper.
+
+- **Readable history:** a `type(scope): description` subject shows what kind of change it is and where it landed, without opening the diff.
+- **Machine-readable:** tools can parse the type, scope, `!` marker, and `BREAKING CHANGE:` footer, so release notes and version bumps (`fix` -> patch, `feat` -> minor, breaking -> major) follow from the history.
+- **Safer breaking changes:** a breaking change must be marked in the message, and `ccc-changelog` checks that the changelog mentions it.
+- **Easier review and rollback:** one intent per commit lets a reviewer judge a change on its own, and lets you revert or bisect a single change without touching the rest.
+- **Code and docs stay apart:** code commits and documentation syncs land separately, so a revert of code does not drag documentation along.
+- **Consistent across people and agents:** the same rules apply to every contributor. They are configurable in `ccc.toml`, with no English-only restriction by default.
 
 ## Skills Included
 
