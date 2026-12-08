@@ -9,7 +9,7 @@ Draft atomic [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en
 
 ## Core Rules
 
-1. **Conventional Commits 1.0.0 compliance:** Use `<type>[optional (<scope>)][optional !]: <description>`, accurate scope, concrete single-intent description, clean typography, and proper `!` / `BREAKING CHANGE:` markers when external behavior breaks.
+1. **Conventional Commits 1.0.0 compliance:** Use `<type>[optional (<scope>)][optional !]: <description>`, accurate scope, concrete single-intent description, clean typography, and proper exclamation-mark / `BREAKING CHANGE:` markers when external behavior breaks.
 2. **Accurate `<type>` classification (especially `style`):**
    - `style` is **strictly code formatting** (whitespace, indentation, semicolons, quotes, auto-formatter runs) with zero visual, layout, color, or logic change.
    - **Never label UI layout, color palette, theme, CSS visual styling, or default-value changes as `style`.** Use `feat` (new visual/theme design), `fix` (broken layout, contrast, or wrong default), or `refactor` (pure CSS restructuring with identical rendered pixels).
@@ -18,7 +18,7 @@ Draft atomic [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en
    - Keep only changes from the **current session** that share a real **code, import, call, or test reference relationship** in the same commit.
    - Split unrelated features, unreferenced files, and independent fixes into separate commits.
    - Keep code commits separate from doc sync commits (`CHANGELOG`, `CODEBASE_STATE.md`, `docs/*`) — land code first, then the `docs:` commit.
-4. **Hygiene & breaking-change safety:** Do not stage secrets (`.env`, private keys, hardcoded tokens) or temporary debug residue (`debugger`, `TODO: remove`). Mark removed exports or breaking behavior changes with `!` and/or a `BREAKING CHANGE:` footer.
+4. **Hygiene & breaking-change safety:** Do not stage secrets (`.env`, private keys, hardcoded tokens) or temporary debug residue (`debugger`, `TODO: remove`). Mark removed exports or breaking behavior changes with an exclamation mark after the type/scope and/or a `BREAKING CHANGE:` footer.
 
 ## Mandatory Workflow
 
@@ -82,7 +82,7 @@ Require the reviewer to return `PASS` or `REJECT` with exact fixes across:
 - **Format & subject:** Valid Conventional Commits 1.0.0 header, matching scope, concrete single-intent description.
 - **`<type>` accuracy:** Matches the actual staged diff (in particular, never `style` for UI layout, colors, themes, CSS visual changes, or default-value edits).
 - **Atomicity & separation:** Only mutually referenced changes from the current task are staged together; code commits stay separate from doc syncs (`CHANGELOG`, `CODEBASE_STATE.md`, `docs/*`).
-- **Breaking changes & hygiene:** No secrets or debug residue; removed exports or breaking behavior changes carry `!` and/or `BREAKING CHANGE:`.
+- **Breaking changes & hygiene:** No secrets or debug residue; removed exports or breaking behavior changes carry an exclamation mark after the type/scope and/or `BREAKING CHANGE:`.
 
 If the reviewer returns `REJECT`, revise the commit message or split the staged files and spawn a **new** context-free reviewer until it returns `PASS` before running `git commit`.
 
