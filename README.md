@@ -11,9 +11,9 @@ Each folder under `skills/` is self-contained and can be installed independently
 | Skill | Status | Purpose |
 | --- | --- | --- |
 | [`ccc`](./skills/ccc/SKILL.md) | Ready (Orchestrator) | Coordinates the end-to-end Changelog -> Codebase -> Commit wrap-up workflow |
-| [`ccc-commit`](./skills/ccc-commit/SKILL.md) | Ready | Conventional Commits 1.0.0 parser, configurable rule engine, typography & staged-diff linter, context-free review checklist (`--questions-only`) & human interactive audit, `ccc.toml` configurator, `commit.template`, and `commit-msg` hook |
 | [`ccc-changelog`](./skills/ccc-changelog/SKILL.md) | Ready | Keep a Changelog 1.1.0 + `changelog-principle` linter, net-diff & breaking-change checker, and context-free review checklist (`--questions-only`) & human interactive audit |
 | [`ccc-codebase`](./skills/ccc-codebase/SKILL.md) | Ready (Lightweight) | Stack-agnostic checklist for syncing architecture maps, registries, and decision logs |
+| [`ccc-commit`](./skills/ccc-commit/SKILL.md) | Ready | Conventional Commits 1.0.0 parser, configurable rule engine, typography & staged-diff linter, context-free review checklist (`--questions-only`) & human interactive audit, `ccc.toml` configurator, `commit.template`, and `commit-msg` hook |
 
 ### Shared Core Packaging (`shared/` + `sync-shared.mjs`)
 
@@ -28,8 +28,9 @@ Shared modules (`parser.mjs`, `config.mjs`) live in [`shared/`](./shared/) as th
 npx skills add <owner>/ccc
 
 # Install an individual skill
-npx skills add <owner>/ccc --skill ccc-commit
 npx skills add <owner>/ccc --skill ccc-changelog
+npx skills add <owner>/ccc --skill ccc-codebase
+npx skills add <owner>/ccc --skill ccc-commit
 ```
 
 ### Manual Installation
@@ -38,7 +39,21 @@ Copy any directory from `skills/` into your agent's skill directory (for example
 
 ## CLI Usage
 
-All commands run directly with Node.js >= 18 and zero `npm install`:
+All commands run directly with Node.js >= 18 and zero `npm install`. `ccc-codebase` is a checklist-only skill and has no CLI.
+
+### `ccc-changelog`
+
+```bash
+# Gather net-diff context (<last-tag>..working-tree) + breaking changes before drafting
+node skills/ccc-changelog/scripts/cli.mjs context --format text
+
+# Run static Keep a Changelog + net-diff lint rules
+node skills/ccc-changelog/scripts/cli.mjs lint CHANGELOG
+
+# Generate review checklist for a context-free reviewer (AI agents) or run interactive y/n prompts (humans)
+node skills/ccc-changelog/scripts/cli.mjs audit --questions-only CHANGELOG
+node skills/ccc-changelog/scripts/cli.mjs audit --interactive CHANGELOG
+```
 
 ### `ccc-commit`
 
@@ -76,20 +91,6 @@ sh skills/ccc-commit/scripts/setup.sh --with-hook
 ./skills/ccc-commit/scripts/setup.ps1 -WithHook
 ```
 
-### `ccc-changelog`
-
-```bash
-# Gather net-diff context (<last-tag>..working-tree) + breaking changes before drafting
-node skills/ccc-changelog/scripts/cli.mjs context --format text
-
-# Run static Keep a Changelog + net-diff lint rules
-node skills/ccc-changelog/scripts/cli.mjs lint CHANGELOG
-
-# Generate review checklist for a context-free reviewer (AI agents) or run interactive y/n prompts (humans)
-node skills/ccc-changelog/scripts/cli.mjs audit --questions-only CHANGELOG
-node skills/ccc-changelog/scripts/cli.mjs audit --interactive CHANGELOG
-```
-
 ## Configuration (`ccc.toml`)
 
 Place `ccc.toml` (or `.ccc.toml`) at your repository root to override commit or changelog rule severities, line lengths, casing rules, or custom types. See [`skills/ccc-commit/assets/ccc.example.toml`](./skills/ccc-commit/assets/ccc.example.toml) for a commented template.
@@ -107,9 +108,9 @@ Key defaults:
 # Verify shared/ is in sync across skills
 node scripts/sync-shared.mjs --check
 
-# Run ccc-commit and ccc-changelog test suites
-node --test skills/ccc-commit/tests/*.test.mjs
+# Run ccc-changelog and ccc-commit test suites
 node --test skills/ccc-changelog/tests/*.test.mjs
+node --test skills/ccc-commit/tests/*.test.mjs
 ```
 
 ## Credits & References
@@ -118,6 +119,7 @@ node --test skills/ccc-changelog/tests/*.test.mjs
 
 - **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)** — Commit message grammar, `!` and `BREAKING CHANGE:` / `BREAKING-CHANGE:` semantics, and SemVer mapping.
 - **[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)** — Changelog structure and the 6 standard change categories.
+- **[NBDatsuya/changelog-principle](https://github.com/NBDatsuya/changelog-principle)** — Net-diff changelog writing principles that `ccc-changelog` builds on.
 - **[github/awesome-copilot (`conventional-commit`)](https://github.com/github/awesome-copilot)** — Reference workflow structure for a `SKILL.md`-driven Conventional Commits agent skill.
 - **[conventional-changelog/commitlint](https://github.com/conventional-changelog/commitlint)** — Decoupled `parse -> lint` architecture and `[level, applicable, value]` rule tuple model.
 - **[jorisroovers/gitlint](https://github.com/jorisroovers/gitlint)** — Commit message typography and hygiene checks (`T1-T3`, `B1-B6`).
