@@ -56,17 +56,8 @@
 - **0.3.1 Format:** Write all commit messages (subject and body) in English using [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) (`type(scope): description`, imperative mood, lowercase, no trailing period). Load `ccc-commit` (when available) to classify, draft, and lint.
 - **0.3.2 Body:** Non-trivial changes carry a one-line summary followed by dense bullets (wrapped around 72 columns) explaining mechanisms, trade-offs, and deferrals, rather than listing modified files.
 - **0.3.3 Atomic and split commits:** Keep one cohesive logical change per commit. Code changes and doc syncs (`AGENTS.md`, `CODEBASE_STATE.md`, `CHANGELOG`, `docs/*`) must land as separate commits (code first, then `docs:`). Obey [§3.2.4](#32-docs-and-git-hygiene).
-- **0.3.4 Pre-commit grouping and confirmation:** Run `git status` and `git diff --stat`, group changed files by independent intent, and present one line per proposed commit. Before executing `git commit`, confirm via the built-in question tool (batching all proposed commits in one call), unless the user explicitly expressed certainty (e.g., `"just commit it"`) or only a few files changed. Use this exact format:
-
-  ```script
-  该提交通过吗：
-  {{commit message including body}}
-
-  描述：{{short Chinese description of the change}}
-  ```
-
-  Options (exact order): `1. 通过`, `2. 不通过，暂缓提交`. Never commit without `通过` when confirmation is required.
-- **0.3.5 Session-scoped status report:** Stage by explicit path ([§3.2.5](#32-docs-and-git-hygiene)) and focus only on this session's files. Report exactly 「本对话涉及到的文件已经全部提交，且不涉及冲突」 when clean, or 「本对话涉及到的文件已经全部提交，但目前出现了冲突」 (listing only conflicting paths touched in this session).
+- **0.3.4 Pre-commit grouping and confirmation:** Run `git status` and `git diff --stat`, group changed files by independent intent, and present one line per proposed commit. Before executing `git commit`, confirm via the built-in question tool (batching all proposed commits in one call), unless the user explicitly expressed certainty (e.g., `"just commit it"`) or only a few files changed. Load `ccc-commit` for the prompt format and options; write the prompt in the user's language.
+- **0.3.5 Session-scoped status report:** Stage by explicit path ([§3.2.5](#32-docs-and-git-hygiene)) and focus only on this session's files. Report using the format defined in `ccc-commit`, in the user's language.
 
 ### 0.4 Diagrams
 
