@@ -9,5 +9,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - 2026-12-08 10:07 — Added the `ccc` orchestrator skill and `ccc-codebase` checklist skill to coordinate Changelog, Codebase, and Commit wrap-ups, installable standalone or together via `npx skills add` on Node 18+ with zero external runtime dependencies.
-- 2026-12-08 10:07 — Added `ccc-commit` for Conventional Commits 1.0.0 parsing, configurable `ccc.toml` casing and typography rules, staged-diff checks, commit message audits, interactive setup (`configure`), and `commit.template` plus `commit-msg` hook installation (`install`).
+- 2026-12-08 10:07 — Added `ccc-commit` for Conventional Commits 1.0.0 parsing, configurable `ccc.toml` casing and typography rules, staged-diff checks, commit message audits, interactive setup (`configure`), and `commit.template` plus `commit-msg` hook installation (`install`), and a user confirmation step with a session-scoped status report before agents run `git commit`.
 - 2026-12-08 10:07 — Added `ccc-changelog` for Keep a Changelog 1.1.0 validation, Git net-diff and breaking-change coverage checks, and per-item changelog review gates (`--questions-only` and `--interactive`).
