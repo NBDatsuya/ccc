@@ -86,6 +86,30 @@ Require the reviewer to return `PASS` or `REJECT` with exact fixes across:
 
 If the reviewer returns `REJECT`, revise the commit message or split the staged files and spawn a **new** context-free reviewer until it returns `PASS` before running `git commit`.
 
+### 5. Confirm, Commit & Report
+
+After the reviewer returns `PASS`, confirm with the user before running `git commit`, unless the user explicitly expressed certainty (e.g., `"just commit it"`) or only a few files changed.
+
+Ask through the built-in question tool. When several commits are proposed, batch them as separate questions in one call. Use this format for each question:
+
+```text
+Approve this commit?
+{{commit message including body}}
+
+Description: {{short description of the change}}
+```
+
+Options (exact order): `1. Approve`, `2. Reject and hold the commit`. Never commit without `Approve` when confirmation is required.
+
+Stage by explicit path (never `git add .` or `git add -A`) and cover only this session's files. After committing, report one of:
+
+- Clean: "All files touched in this session have been committed, with no conflicts."
+- Conflicts: "All files touched in this session have been committed, but conflicts currently exist.", followed by only the conflicting paths touched in this session.
+
+**Language:** The English text above defines the structure and meaning, not the wording shown to the user. Write the question prompt, the description line, the option labels, and the status report in the language of the user's latest messages, keeping the option order and meaning. The commit message itself follows the repository's language rule, independent of the user's language.
+
+### Other Review and Check Modes
+
 For humans reviewing directly in a terminal, `node <skill-dir>/scripts/cli.mjs audit --interactive -m "<commit-message>"` remains available for interactive `y/n` prompts.
 
 For quick checks in scripts or Git hooks:
@@ -104,9 +128,11 @@ Many agent environments restrict AI tools from directly reading or editing confi
 - Let `scripts/cli.mjs lint` / `audit` read the repository's `ccc.toml` internally and rely solely on its diagnostics to revise the commit message or staging set.
 - When a rule needs adjustment (for example allowing `PascalCase` scopes, switching `subject-case`, setting a 72-character limit, or tightening `atomic-no-mixed-docs-code` to level `2`), do **not** edit `ccc.toml` silently. Instead:
   1. Tell the human user to run the interactive configurator in their terminal:
+
      ```sh
      node <skill-dir>/scripts/cli.mjs configure
      ```
+
   2. Or provide the exact `ccc.toml` snippet for the user to apply manually (reference: [assets/ccc.example.toml](./assets/ccc.example.toml)).
 
 ## Repository Setup (Template & Git Hook)
